@@ -84,17 +84,17 @@ class KohlerWaterHeater(CoordinatorEntity, WaterHeaterEntity):
         return SUPPORTED_FEATURES
 
     @property
-    def temperature_unit(self):
+    def native_temperature_unit(self):
         """Return the unit of measurement."""
         return self._unit_of_measurement
 
     @property
-    def current_temperature(self):
+    def native_current_temperature(self):
         """Return the current temperature."""
         return self._current_temperature
 
     @property
-    def target_temperature(self):
+    def native_target_temperature(self):
         """Return the temperature we try to reach."""
         return self.coordinator.getTargetTemperature()
 
