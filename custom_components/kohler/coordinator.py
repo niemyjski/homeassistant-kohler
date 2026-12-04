@@ -119,13 +119,14 @@ class KohlerDataUpdateCoordinator(DataUpdateCoordinator):
             )
             self._poll_failures = 0
             current_time = time.time()
-            if self.isShowerOn():
-                self._last_shower_on_time = current_time
-                self.update_interval = timedelta(seconds=5)
-            elif current_time - self._last_shower_on_time < 120:
-                self.update_interval = timedelta(seconds=5)
-            else:
-                self.update_interval = timedelta(seconds=15)
+            if self.config_entry and not self.config_entry.pref_disable_polling:
+                if self.isShowerOn():
+                    self._last_shower_on_time = current_time
+                    self.update_interval = timedelta(seconds=5)
+                elif current_time - self._last_shower_on_time < 120:
+                    self.update_interval = timedelta(seconds=5)
+                else:
+                    self.update_interval = timedelta(seconds=15)
             return {"values": self._values, "sysInfo": self._sysInfo}
 
     async def _async_poll_endpoint(self, endpoint: str):
@@ -418,7 +419,7 @@ class KohlerDataUpdateCoordinator(DataUpdateCoordinator):
 
         async def _delayed_refresh() -> None:
             await asyncio.sleep(delay)
-            await self.async_request_refresh()
+            await self.async_refresh()
 
         task = self._post_command_refresh_task
         if task is None or task.done():
@@ -658,7 +659,7 @@ class KohlerDataUpdateCoordinator(DataUpdateCoordinator):
 
     async def openOutlet(self, valveId, outletId):
         _LOGGER.debug("openOutlet valveId=%s outletId=%s", valveId, outletId)
-        if self.isShowerOn():
+        if self.isShowerOn() or self._pending_quick_shower is not None:
             state = self._desired_quick_shower_state()
         else:
             state = QuickShowerState(
