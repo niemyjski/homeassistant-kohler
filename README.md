@@ -56,6 +56,8 @@ Depending on installed hardware and configuration, the integration can create:
 
 ## Configuration
 
+After restarting Home Assistant, [open setup in My Home Assistant](https://my.home-assistant.io/redirect/config_flow_start/?domain=kohler), or follow the manual steps below.
+
 1. In Home Assistant, go to `Settings > Devices & services`.
 2. Click `Add Integration`.
 3. Search for `Kohler`.
